@@ -1,0 +1,1 @@
+export const serverURL = "https://loan-care-backend.onrender.com"
