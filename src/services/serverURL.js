@@ -1,1 +1,1 @@
-export const serverURL = "https://loan-care-backend.onrender.com"
+export const serverURL = import.meta.env.VITE_API_URL || "http://localhost:5000";
