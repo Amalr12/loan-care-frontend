@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
@@ -65,8 +65,7 @@ export default function AdminHome() {
     const [schemes, setSchemes] = useState([]);
     const [applications, setApplications] = useState([]);
 
-    const loadAllAdminData = async (dateVal = selectedDate) => {
-        setLoading(true);
+    const loadAllAdminData = useCallback(async (dateVal) => {
         const [
             analyticsRes,
             leadsRes,
@@ -99,7 +98,7 @@ export default function AdminHome() {
         if (schemesRes.status === 200) setSchemes(schemesRes.data);
         if (appsRes.status === 200) setApplications(appsRes.data);
         setLoading(false);
-    };
+    }, []);
 
     useEffect(() => {
         const token = sessionStorage.getItem("token");
@@ -119,12 +118,15 @@ export default function AdminHome() {
             navigate("/login");
             return;
         }
-        loadAllAdminData(selectedDate);
-    }, []);
+        const loadTimer = window.setTimeout(() => {
+            void loadAllAdminData(selectedDate);
+        }, 0);
+
+        return () => window.clearTimeout(loadTimer);
+    }, [loadAllAdminData, navigate, selectedDate]);
 
     const handleDateChange = (newDate) => {
         setSelectedDate(newDate);
-        loadAllAdminData(newDate);
     };
 
     const handleSeedDemo = async () => {
@@ -133,7 +135,7 @@ export default function AdminHome() {
         setSeeding(false);
         if (res.status === 200) {
             toast.success(res.data?.message || "Demo data seeded");
-            loadAllAdminData();
+            void loadAllAdminData(selectedDate);
         } else {
             toast.error("Failed to seed demo data");
         }
@@ -143,7 +145,7 @@ export default function AdminHome() {
         const res = await distributeLeadsAPI({ mode: "auto", leadsPerEmployee: 100 });
         if (res.status === 200) {
             toast.success(res.data?.message || "Leads distributed");
-            loadAllAdminData();
+            void loadAllAdminData(selectedDate);
         } else {
             toast.warning(res.response?.data || "No unassigned leads or active staff found");
         }
@@ -197,10 +199,17 @@ export default function AdminHome() {
                     />
                 )}
                 {activeTab === "leads" && (
-                    <AdminLeadsTab leads={leads} employees={employees} onRefresh={() => loadAllAdminData()} />
+                    <AdminLeadsTab
+                        leads={leads}
+                        employees={employees}
+                        onRefresh={() => loadAllAdminData(selectedDate)}
+                    />
                 )}
                 {activeTab === "employees" && (
-                    <AdminEmployeesTab employees={employees} onRefresh={() => loadAllAdminData()} />
+                    <AdminEmployeesTab
+                        employees={employees}
+                        onRefresh={() => loadAllAdminData(selectedDate)}
+                    />
                 )}
                 {activeTab === "targets" && (
                     <AdminTargetsTab
@@ -214,17 +223,27 @@ export default function AdminHome() {
                         leads={leads}
                         callLogs={callLogs}
                         followUps={followUps}
-                        onRefresh={() => loadAllAdminData()}
+                        onRefresh={() => loadAllAdminData(selectedDate)}
                     />
                 )}
                 {activeTab === "documents" && (
-                    <AdminDocumentsTab documents={documents} onRefresh={() => loadAllAdminData()} />
+                    <AdminDocumentsTab
+                        documents={documents}
+                        onRefresh={() => loadAllAdminData(selectedDate)}
+                    />
                 )}
                 {activeTab === "banks" && (
-                    <AdminBanksSchemesTab banks={banks} schemes={schemes} onRefresh={() => loadAllAdminData()} />
+                    <AdminBanksSchemesTab
+                        banks={banks}
+                        schemes={schemes}
+                        onRefresh={() => loadAllAdminData(selectedDate)}
+                    />
                 )}
                 {activeTab === "applications" && (
-                    <AdminApplicationsTab applications={applications} onRefresh={() => loadAllAdminData()} />
+                    <AdminApplicationsTab
+                        applications={applications}
+                        onRefresh={() => loadAllAdminData(selectedDate)}
+                    />
                 )}
                 {activeTab === "reports" && <AdminReportsTab analytics={analytics} />}
             </div>

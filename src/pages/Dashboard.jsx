@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
     FaPhoneAlt,
@@ -48,8 +48,7 @@ export default function Dashboard() {
     const [callLogs, setCallLogs] = useState([]);
     const [performance, setPerformance] = useState(null);
 
-    const loadStaffData = async () => {
-        setLoading(true);
+    const loadStaffData = useCallback(async () => {
         const [
             leadsRes,
             followRes,
@@ -79,7 +78,7 @@ export default function Dashboard() {
         if (callsRes.status === 200) setCallLogs(callsRes.data);
         if (perfRes.status === 200) setPerformance(perfRes.data);
         setLoading(false);
-    };
+    }, []);
 
     useEffect(() => {
         const token = sessionStorage.getItem("token");
@@ -99,8 +98,12 @@ export default function Dashboard() {
             navigate("/login");
             return;
         }
-        loadStaffData();
-    }, []);
+        const loadTimer = window.setTimeout(() => {
+            void loadStaffData();
+        }, 0);
+
+        return () => window.clearTimeout(loadTimer);
+    }, [loadStaffData, navigate]);
 
     const p = performance || {};
     const callsDone = p.callsCompletedToday || 0;

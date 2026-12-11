@@ -1,26 +1,24 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FaChartBar, FaHome, FaSignOutAlt, FaUserCircle, FaBars, FaTimes } from "react-icons/fa";
 import { SiMoneygram } from "react-icons/si";
 
+const getStoredUser = () => {
+    const storedUser = sessionStorage.getItem("exitstingUser") || sessionStorage.getItem("existingUser");
+    if (!storedUser) return null;
+
+    try {
+        return JSON.parse(storedUser);
+    } catch {
+        return null;
+    }
+};
+
 export default function Navbar() {
     const location = useLocation();
     const navigate = useNavigate();
-    const [user, setUser] = useState(null);
+    const [user, setUser] = useState(getStoredUser);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-    useEffect(() => {
-        const storedUser = sessionStorage.getItem("exitstingUser") || sessionStorage.getItem("existingUser");
-        if (storedUser) {
-            try {
-                setUser(JSON.parse(storedUser));
-            } catch {
-                setUser(null);
-            }
-        } else {
-            setUser(null);
-        }
-    }, [location]);
 
     const handleLogout = () => {
         sessionStorage.removeItem("token");
